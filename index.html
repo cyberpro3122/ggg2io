@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FLAPPY BIRD: SYSTEM INFECTION</title>
+    <style>
+        body { margin: 0; background: #4ec0ca; font-family: 'Courier New', monospace; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        canvas { border: 5px solid #000; background: linear-gradient(#4ec0ca, #fff); display: block; box-shadow: 0 0 50px #000; }
+        #menu { position: absolute; text-align: center; z-index: 500; background: rgba(255,255,255,0.9); padding: 30px; border: 5px solid #ff0000; border-radius: 20px; }
+        #scoreUI { position: fixed; top: 20px; font-size: 60px; color: white; text-shadow: 4px 4px #000; z-index: 400; font-weight: bold; pointer-events: none; }
+        #terminal { position: fixed; bottom: 0; left: 0; width: 100%; height: 250px; background: black; color: #0f0; overflow: auto; display: none; z-index: 1000; padding: 15px; border-top: 5px solid red; }
+        #bsod { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0011aa; color: white; padding: 60px; font-size: 32px; display: none; z-index: 2000; }
+        .glitch { animation: glitch 0.02s infinite; }
+        @keyframes glitch { 0% { transform: translate(5px, 5px); filter: invert(0); } 50% { transform: translate(-5px, -5px); filter: invert(1); } 100% { transform: translate(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="scoreUI">0</div>
+    <div id="menu">
+        <h1 style="color:red">☢️ CRITICAL ACCESS ☢️</h1>
+        <button style="font-size:30px; padding:20px; cursor:pointer" onclick="startGame()">INITIATE DOWNLOADS</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+    <div id="terminal"></div>
+    <div id="bsod">:( SYSTEM_CORE_DUMPED<br><br>Downloading exploit payloads... <span id="count">0</span>%</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = 400; canvas.height = 600;
+
+let bird = { x: 50, y: 300, w: 40, h: 30, gravity: 0.6, lift: -8, velocity: 0 };
+let pipes = [];
+let score = 0;
+let frame = 0;
+let gameRunning = false;
+
+// Function to trigger "Shit" downloads
+function triggerDownload(filename, content) {
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+function startGame() {
+    document.getElementById("menu").style.display = "none";
+    gameRunning = true;
+    requestAnimationFrame(gameLoop);
+}
+
+function update() {
+    if (!gameRunning) return;
+    bird.velocity += bird.gravity;
+    bird.y += bird.velocity;
+
+    if (bird.y + bird.h > canvas.height || bird.y < 0) triggerChaos();
+
+    if (frame % 90 === 0) {
+        let h = Math.floor(Math.random() * 250) + 50;
+        pipes.push({ x: canvas.width, top: h, bottom: canvas.height - h - 150, w: 60, passed: false });
+    }
+
+    pipes.forEach((p, i) => {
+        p.x -= 3.5;
+        if (bird.x < p.x + p.w && bird.x + bird.w > p.x && (bird.y < p.top || bird.y + bird.h > canvas.height - p.bottom)) triggerChaos();
+        if (!p.passed && bird.x > p.x + p.w) {
+            score++;
+            document.getElementById("scoreUI").innerText = score;
+            p.passed = true;
+            // Download a "fake" virus part every time you score
+            triggerDownload(`VIRUS_PART_${score}.txt`, "SYSTEM COMPROMISED BY FLAPPY BIRD OVERDRIVE.");
+        }
+    });
+    frame++;
+}
+
+function draw() {
+    ctx.fillStyle = "#70c5ce"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#75b855";
+    pipes.forEach(p => {
+        ctx.fillRect(p.x, 0, p.w, p.top);
+        ctx.fillRect(p.x, canvas.height - p.bottom, p.w, p.bottom);
+    });
+    ctx.fillStyle = "yellow"; ctx.fillRect(bird.x, bird.y, bird.w, bird.h);
+}
+
+function gameLoop() { if (gameRunning) { update(); draw(); requestAnimationFrame(gameLoop); } }
+
+function triggerChaos() {
+    if (!gameRunning) return;
+    gameRunning = false;
+    document.body.classList.add("glitch");
+    document.getElementById("terminal").style.display = "block";
+    
+    // RAPID DOWNLOAD STORM
+    setInterval(() => {
+        triggerDownload(`PAYLOAD_${Math.random().toString(36).substr(2, 5)}.exe`, "YOU SHOULD NOT HAVE CRASHED.");
+    }, 500);
+
+    // RECURSIVE POPUP STORM (From original logic)
+    setInterval(() => {
+        let win = window.open("https://www.youtube.com/watch?v=FknatnXUiBQ", "_blank", `width=300,height=200,left=${Math.random()*screen.width},top=${Math.random()*screen.height}`);
+        setInterval(() => { if(win && win.closed) window.open("about:blank"); }, 300);
+    }, 200);
+
+    // Terminal and BSOD logic
+    setTimeout(() => {
+        document.getElementById("bsod").style.display = "block";
+        let c = 0;
+        setInterval(() => {
+            if(c < 100) { c++; document.getElementById("count").innerText = c; }
+        }, 50);
+    }, 3000);
+}
+</script>
+</body>
+</html>
